@@ -174,7 +174,7 @@
 
 ```bash
 # 克隆仓库
-git clone https://github.com/你的用户名/star-arena.git
+git clone https://github.com/hgjakfj/star-arena.git //还没有这个文件，暂时用不了
 cd star-arena
 
 # 安装依赖
