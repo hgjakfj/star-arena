@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星穹竞技场</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.3/howler.min.js"></script>
+</head>
+<body>
+    <!-- 背景装饰 -->
+    <div class="background-decoration">
+        <div class="bg-circle bg-circle-1"></div>
+        <div class="bg-circle bg-circle-2"></div>
+        <div class="bg-circle bg-circle-3"></div>
+    </div>
+
+    <!-- 主容器 -->
+    <div class="game-container">
+        <!-- 标题栏 -->
+        <header class="game-header">
+            <div class="header-content">
+                <h1 class="game-title">星穹竞技场</h1>
+                <div class="header-buttons">
+                    <button id="settings-btn" class="btn-icon">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                    <button id="sound-btn" class="btn-icon">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 开始界面 -->
+        <div id="start-screen" class="screen active">
+            <div class="start-content">
+                <div class="logo-container">
+                    <div class="game-logo">
+                        <i class="fas fa-gamepad"></i>
+                    </div>
+                    <h2 class="start-title">星穹竞技场</h2>
+                    <p class="start-subtitle">回合制角色战斗游戏 - 策略与运气的终极考验</p>
+                </div>
+
+                <div class="start-options">
+                    <div class="option-group">
+                        <label for="player-count" class="option-label">玩家数量 (2-5):</label>
+                        <input type="number" id="player-count" min="2" max="5" value="2" class="option-input">
+                    </div>
+
+                    <div class="option-group">
+                        <label class="option-label">玩家名称:</label>
+                        <div id="player-names" class="player-names">
+                            <div class="player-name-input">
+                                <input type="text" placeholder="玩家1" class="option-input player-name" maxlength="5">
+                            </div>
+                            <div class="player-name-input">
+                                <input type="text" placeholder="玩家2" class="option-input player-name" maxlength="5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="start-btn" class="btn-primary">
+                        开始战斗
+                        <i class="fas fa-play ml-2"></i>
+                    </button>
+                </div>
+
+                <script>
+                    (function() {
+                        const playerCountInput = document.getElementById('player-count');
+                        if (!playerCountInput) return;
+                        
+                        playerCountInput.addEventListener('change', function() {
+                            const count = parseInt(this.value);
+                            if (isNaN(count) || count < 2 || count > 5) return;
+                            
+                            const playerNamesContainer = document.getElementById('player-names');
+                            if (!playerNamesContainer) return;
+                            
+                            playerNamesContainer.innerHTML = '';
+
+                            for (let i = 0; i < count; i++) {
+                                const inputGroup = document.createElement('div');
+                                inputGroup.className = 'player-name-input';
+                                inputGroup.innerHTML = `
+                                    <input type="text" placeholder="玩家${i + 1}" class="option-input player-name" maxlength="5">
+                                `;
+                                playerNamesContainer.appendChild(inputGroup);
+                            }
+                        });
+                    })();
+                </script>
+            </div>
+        </div>
+
+        <!-- 战斗界面 -->
+        <div id="battle-screen" class="screen">
+            <div class="round-info">
+                <div class="round-info-item">
+                    <span class="info-label">当前回合:</span>
+                    <span id="current-round" class="info-value">1</span>
+                </div>
+                <div class="round-info-item">
+                    <span class="info-label">当前玩家:</span>
+                    <span id="current-player" class="info-value">-</span>
+                </div>
+            </div>
+
+            <div class="character-section">
+                <h3 class="section-title">
+                    <i class="fas fa-users mr-2"></i>角色状态
+                </h3>
+                <div id="character-container" class="character-grid"></div>
+            </div>
+
+            <div class="turn-order-section">
+                <h3 class="section-title">
+                    <i class="fas fa-sort mr-2"></i>行动顺序
+                </h3>
+                <div id="turn-order" class="turn-order-list"></div>
+            </div>
+
+            <div class="action-section">
+                <h3 class="section-title">
+                    <i class="fas fa-bolt mr-2"></i>行动
+                </h3>
+                <div id="action-buttons" class="action-buttons"></div>
+            </div>
+
+            <div id="target-selection" class="target-selection hidden">
+                <h3 class="section-title">
+                    <i class="fas fa-crosshairs mr-2"></i>选择目标
+                </h3>
+                <div id="target-buttons" class="target-buttons"></div>
+            </div>
+
+            <div class="log-section">
+                <h3 class="section-title">
+                    <i class="fas fa-history mr-2"></i>战斗日志
+                </h3>
+                <div id="battle-log" class="battle-log"></div>
+            </div>
+        </div>
+
+        <!-- 结束界面 -->
+        <div id="end-screen" class="screen">
+            <div class="end-content">
+                <h2 id="end-title" class="end-title">战斗结束</h2>
+                <p id="end-message" class="end-message"></p>
+                <div class="end-buttons">
+                    <button id="restart-btn" class="btn-primary">
+                        重新开始
+                        <i class="fas fa-redo ml-2"></i>
+                    </button>
+                    <button id="back-to-start-btn" class="btn-secondary">
+                        返回主页
+                        <i class="fas fa-home ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 设置面板 -->
+        <div id="settings-panel" class="settings-panel hidden">
+            <div class="settings-content">
+                <div class="settings-header">
+                    <h3>游戏设置</h3>
+                    <button id="close-settings" class="btn-icon">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="settings-body">
+                    <div class="setting-group">
+                        <label for="bgm-volume" class="setting-label">背景音乐音量:</label>
+                        <input type="range" id="bgm-volume" min="0" max="100" value="70" class="setting-slider">
+                        <span id="bgm-volume-value" class="setting-value">70%</span>
+                    </div>
+                    <div class="setting-group">
+                        <label for="sfx-volume" class="setting-label">音效音量:</label>
+                        <input type="range" id="sfx-volume" min="0" max="100" value="80" class="setting-slider">
+                        <span id="sfx-volume-value" class="setting-value">80%</span>
+                    </div>
+                    <div class="setting-group">
+                        <label for="animation-speed" class="setting-label">动画速度:</label>
+                        <select id="animation-speed" class="setting-select">
+                            <option value="0.5">慢速</option>
+                            <option value="1" selected>正常</option>
+                            <option value="1.5">快速</option>
+                            <option value="2">极快</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/audio.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

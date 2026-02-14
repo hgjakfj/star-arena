@@ -1,0 +1,51 @@
+{
+  "name": "star-arena",
+  "version": "1.0.0",
+  "description": "星穹竞技场 - 回合制角色战斗游戏",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron . --no-sandbox",
+    "dev": "electron . --no-sandbox",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win",
+    "build:mac": "electron-builder --mac",
+    "build:linux": "electron-builder --linux"
+  },
+  "build": {
+    "appId": "com.stararena.game",
+    "productName": "星穹竞技场",
+    "copyright": "Copyright © 2024 Rayson Liu",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "background_music/**/*",
+      "package.json"
+    ],
+    "mac": {
+      "category": "games",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ]
+    }
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.0.0"
+  }
+}

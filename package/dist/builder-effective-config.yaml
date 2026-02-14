@@ -1,0 +1,26 @@
+directories:
+  output: dist
+  buildResources: build
+appId: com.stararena.game
+productName: 星穹竞技场
+copyright: Copyright © 2024 Rayson Liu
+files:
+  - filter:
+      - src/**/*
+      - 背景音乐/**/*
+      - package.json
+mac:
+  category: games
+  target:
+    - dmg
+    - zip
+win:
+  target:
+    - nsis
+    - portable
+linux:
+  target:
+    - AppImage
+    - deb
+    - rpm
+electronVersion: 30.5.1
